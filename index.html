@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>My Brain Memory</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg-app: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-hover: #263348;
+      --bg-input: #0b1120;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --green: #10b981;
+      --red: #f43f5e;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 18px 16px 96px;
+    }
+
+    .container {
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    /* En-tête */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      font-size: 1.55rem;
+    }
+
+    header h1 {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-diapo {
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+      color: #0f172a;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 13px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+    }
+
+    .btn-diapo:active {
+      transform: scale(0.96);
+    }
+
+    .btn-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .btn-icon:active {
+      transform: scale(0.94);
+    }
+
+    /* Recherche et filtres */
+    .search-box {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 13px 40px 13px 16px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.96rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: none;
+    }
+
+    .tags-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .tags-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tag-chip {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .tag-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .stats-line {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Liste des fiches */
+    .notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .note-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .note-card:active {
+      background: var(--bg-card-hover);
+      transform: scale(0.99);
+    }
+
+    .note-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .note-top-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .note-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--purple);
+      background: var(--purple-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .note-date {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .note-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .note-preview {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      white-space: pre-line;
+    }
+
+    .note-link-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      color: var(--accent);
+      margin-top: 2px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .note-thumb {
+      width: 74px;
+      height: 74px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      align-self: center;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 48px 20px;
+      background: rgba(30, 41, 59, 0.45);
+      border-radius: 20px;
+      border: 1px dashed var(--border);
+      line-height: 1.6;
+      font-size: 0.94rem;
+    }
+
+    /* Bouton flottant + */
+    .fab-add {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #0f172a;
+      font-size: 2rem;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.45);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 15;
+    }
+
+    .fab-add:active {
+      transform: scale(0.93);
+    }
+
+    /* Modales */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 30;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-backdrop.center {
+      align-items: center;
+      padding: 16px;
+    }
+
+    .modal-sheet {
+      background: var(--bg-card);
+      width: 100%;
+      max-width: 620px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 24px 24px 0 0;
+      padding: 22px 18px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 24px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: none;
+      color: var(--text-muted);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .field-input,
+    .field-textarea {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.98rem;
+      outline: none;
+    }
+
+    .field-textarea {
+      min-height: 115px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .field-input:focus,
+    .field-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .quick-tag-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .quick-tag-btn:active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Zone Photo */
+    .photo-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .photo-btn {
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.08);
+      color: var(--accent);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .photo-preview-box {
+      position: relative;
+      display: none;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+    }
+
+    .photo-preview-box img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .remove-photo-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent);
+      color: #0f172a;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      background: transparent;
+      color: var(--red);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Lecture complète d'une fiche */
+    .view-image {
+      width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      border-radius: 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+    }
+
+    .view-content {
+      font-size: 1rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+      white-space: pre-line;
+    }
+
+    .view-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .view-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    /* Mode Diaporama Auto-test */
+    .diapo-overlay {
+      position: fixed;
+      inset: 0;
+      background: #070b14;
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      padding: 18px 16px 24px;
+    }
+
+    .diapo-overlay.open {
+      display: flex;
+    }
+
+    .diapo-top {
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .diapo-counter {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .diapo-card-wrap {
+      flex: 1;
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    .flashcard {
+      width: 100%;
+      min-height: 320px;
+      max-height: 100%;
+      overflow-y: auto;
+      background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 26px;
+      padding: 28px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      cursor: pointer;
+    }
+
+    .flashcard.revealed {
+      justify-content: flex-start;
+      text-align: left;
+      align-items: stretch;
+      cursor: default;
+    }
+
+    .flashcard-subject {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.35;
+      color: #ffffff;
+    }
+
+    .flashcard-hint {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .diapo-controls {
+      max-width: 560px;
+      width: 100%;
+      margin: 16px auto 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--text-main);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      z-index: 60;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span class="brand-icon">🧠</span>
+        <h1>My Brain Memory</h1>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-diapo" id="startDiapoBtn">🎲 Diapo</button>
+        <button type="button" class="btn-icon" id="backupBtn" title="Sauvegarder / Restaurer">💾</button>
+      </div>
+    </header>
+
+    <div class="search-box">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="Rechercher par mot-clé, titre, thème..."
+        autocomplete="off"
+      />
+      <button type="button" id="clearSearchBtn" class="clear-search" aria-label="Effacer">✕</button>
+    </div>
+
+    <div class="tags-bar" id="tagsBar"></div>
+
+    <div class="stats-line">
+      <span id="notesCountLabel">0 fiche enregistrée</span>
+      <span id="filterActiveLabel"></span>
+    </div>
+
+    <main class="notes-list" id="notesList"></main>
+  </div>
+
+  <button type="button" class="fab-add" id="openAddBtn" aria-label="Nouvelle fiche">+</button>
+
+  <!-- Modale Ajout / Modification -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="editModalTitle">Nouvelle fiche mémoire</h2>
+        <button type="button" class="close-btn" id="closeEditModal">✕</button>
+      </div>
+
+      <div class="field-group">
+        <label for="noteTitleInput">Sujet / Question (affiché en premier en mode Diapo) *</label>
+        <input type="text" id="noteTitleInput" class="field-input" placeholder="Ex : Pourquoi le ciel est bleu ?" />
+      </div>
+
+      <div class="field-group">
+        <label for="noteTagInput">Thème / Étiquette</label>
+        <input type="text" id="noteTagInput" class="field-input" placeholder="Ex : Sciences, Histoire, Cinéma..." />
+        <div class="quick-tags">
+          <button type="button" class="quick-tag-btn" data-tag="Culture G">Culture G</button>
+          <button type="button" class="quick-tag-btn" data-tag="Histoire">Histoire</button>
+          <button type="button" class="quick-tag-btn" data-tag="Sciences">Sciences</button>
+          <button type="button" class="quick-tag-btn" data-tag="Citations">Citations</button>
+          <button type="button" class="quick-tag-btn" data-tag="Idées">Idées</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="noteContentInput">Note / Explication détaillée</label>
+        <textarea id="noteContentInput" class="field-textarea" placeholder="Écris ce que tu veux retenir..."></textarea>
+      </div>
+
+      <div class="field-group">
+        <label>Image ou photo (compressée automatiquement)</label>
+        <div class="photo-actions">
+          <button type="button" class="photo-btn" id="btnTakePhoto">📷 Prendre photo</button>
+          <button type="button" class="photo-btn" id="btnPickGallery">🖼️ Galerie</button>
+        </div>
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display: none;" />
+        <input type="file" id="galleryInput" accept="image/*" style="display: none;" />
+
+        <div class="photo-preview-box" id="photoPreviewBox">
+          <img id="photoPreviewImg" src="" alt="Aperçu" />
+          <button type="button" class="remove-photo-btn" id="removePhotoBtn">✕ Retirer</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="noteLinkInput">Lien web (article, vidéo, source...)</label>
+        <input type="url" id="noteLinkInput" class="field-input" placeholder="https://..." />
+      </div>
+
+      <button type="button" class="btn-primary" id="saveNoteBtn">Enregistrer la fiche</button>
+    </div>
+  </div>
+
+  <!-- Modale Consultation d'une fiche -->
+  <div class="modal-backdrop center" id="viewModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="note-top-meta">
+          <span class="note-tag" id="viewTag"></span>
+          <span class="note-date" id="viewDate"></span>
+        </div>
+        <button type="button" class="close-btn" id="closeViewModal">✕</button>
+      </div>
+
+      <h2 id="viewTitle" style="font-size: 1.25rem; line-height: 1.35;"></h2>
+      <img id="viewImage" class="view-image" src="" alt="" style="display: none;" />
+      <div id="viewContent" class="view-content"></div>
+      <a id="viewLink" class="view-link" href="#" target="_blank" rel="noopener noreferrer" style="display: none;"></a>
+
+      <div class="view-actions">
+        <button type="button" class="btn-secondary" id="editFromViewBtn">✎ Modifier</button>
+        <button type="button" class="btn-danger" id="deleteFromViewBtn">🗑️ Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale Sauvegarde / Restauration -->
+  <div class="modal-backdrop center" id="backupModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Sauvegarde du 3e cerveau</h2>
+        <button type="button" class="close-btn" id="closeBackupModal">✕</button>
+      </div>
+      <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.5;">
+        Exporte toutes tes fiches et photos dans un fichier <strong>.json</strong> pour les conserver en sécurité ou les transférer sur un autre appareil.
+      </p>
+      <button type="button" class="btn-primary" id="exportJsonBtn">📥 Exporter mes fiches (.json)</button>
+      <button type="button" class="btn-secondary" id="importJsonTriggerBtn">📂 Importer un fichier (.json)</button>
+      <input type="file" id="importJsonInput" accept=".json,application/json" style="display: none;" />
+    </div>
+  </div>
+
+  <!-- Mode Diaporama Auto-test -->
+  <div class="diapo-overlay" id="diapoOverlay">
+    <div class="diapo-top">
+      <span class="diapo-counter" id="diapoCounter">Carte 1 / 1</span>
+      <button type="button" class="close-btn" id="closeDiapoBtn">✕</button>
+    </div>
+
+    <div class="diapo-card-wrap">
+      <div class="flashcard" id="flashcardBox"></div>
+    </div>
+
+    <div class="diapo-controls">
+      <button type="button" class="btn-secondary" id="diapoRevealBtn">👁️ Révéler</button>
+      <button type="button" class="btn-primary" id="diapoNextBtn">Suivante ➔</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // --- BASE DE DONNÉES INDEXEDDB ---
+    const DB_NAME = "MyBrainMemoryDB";
+    const DB_VERSION = 1;
+    const STORE_NAME = "notes";
+
+    let db = null;
+    let allNotes = [];
+    let selectedTag = "ALL";
+    let searchQuery = "";
+
+    // État formulaire
+    let editingId = null;
+    let currentImageData = null;
+
+    // État consultation
+    let viewingNoteId = null;
+
+    // État Diaporama
+    let diapoDeck = [];
+    let diapoIndex = 0;
+    let diapoRevealed = false;
+
+    function openDatabase() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_NAME)) {
+            database.createObjectStore(STORE_NAME, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function getAllNotesFromDB() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => {
+          const list = req.result || [];
+          list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+          resolve(list);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function saveNoteToDB(note) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.put(note);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function deleteNoteFromDB(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // Demande de persistance à Android pour protéger les fiches
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+
+    // --- COMPRESSION AUTOMATIQUE DES PHOTOS ---
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxSide = 1024;
+            let width = img.width;
+            let height = img.height;
+
+            if (width > maxSide || height > maxSide) {
+              if (width > height) {
+                height = Math.round((height * maxSide) / width);
+                width = maxSide;
+              } else {
+                width = Math.round((width * maxSide) / height);
+                height = maxSide;
+              }
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // --- UTILITAIRES ---
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function formatDate(isoStr) {
+      return new Date(isoStr).toLocaleDateString("fr-FR", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function normalizeUrl(url) {
+      const trimmed = (url || "").trim();
+      if (!trimmed) return "";
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return "https://" + trimmed;
+    }
+
+    // --- FILTRAGE & AFFICHAGE ---
+    function getFilteredNotes() {
+      return allNotes.filter((note) => {
+        const matchesTag = selectedTag === "ALL" || (note.tag || "Général") === selectedTag;
+        if (!matchesTag) return false;
+        if (!searchQuery) return true;
+        const q = searchQuery.toLowerCase();
+        return (
+          (note.title || "").toLowerCase().includes(q) ||
+          (note.content || "").toLowerCase().includes(q) ||
+          (note.tag || "").toLowerCase().includes(q)
+        );
+      });
+    }
+
+    function renderTagsBar() {
+      const bar = document.getElementById("tagsBar");
+      const tagsSet = new Set(["ALL"]);
+      allNotes.forEach((n) => tagsSet.add(n.tag || "Général"));
+
+      if (selectedTag !== "ALL" && !tagsSet.has(selectedTag)) {
+        selectedTag = "ALL";
+      }
+
+      bar.innerHTML = Array.from(tagsSet)
+        .map((tag) => {
+          const label = tag === "ALL" ? "Tout" : escapeHtml(tag);
+          const activeClass = selectedTag === tag ? "active" : "";
+          return `<button type="button" class="tag-chip ${activeClass}" data-filter-tag="${escapeHtml(tag)}">${label}</button>`;
+        })
+        .join("");
+
+      bar.querySelectorAll("[data-filter-tag]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedTag = btn.getAttribute("data-filter-tag");
+          renderTagsBar();
+          renderNotesList();
+        });
+      });
+    }
+
+    function renderNotesList() {
+      const filtered = getFilteredNotes();
+      const listEl = document.getElementById("notesList");
+      const countEl = document.getElementById("notesCountLabel");
+      const filterEl = document.getElementById("filterActiveLabel");
+
+      countEl.textContent =
+        filtered.length <= 1 ? `${filtered.length} fiche affichée` : `${filtered.length} fiches affichées`;
+      filterEl.textContent = selectedTag !== "ALL" ? `Thème : ${selectedTag}` : "";
+
+      if (allNotes.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            Ton <strong>3e cerveau</strong> est prêt.<br/>
+            Appuie sur le bouton <strong>+</strong> en bas à droite pour enregistrer ta première note, photo ou découverte.
+          </div>
+        `;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            Aucune fiche ne correspond à ta recherche.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((note) => {
+          const tagLabel = escapeHtml(note.tag || "Général");
+          const dateLabel = formatDate(note.createdAt);
+          const thumbHtml = note.image
+            ? `<img class="note-thumb" src="${note.image}" alt="" loading="lazy" />`
+            : "";
+          const linkHtml = note.link
+            ? `<div class="note-link-badge">🔗 ${escapeHtml(note.link.replace(/^https?:\/\//i, ""))}</div>`
+            : "";
+
+          return `
+            <article class="note-card" data-note-id="${note.id}">
+              <div class="note-body">
+                <div class="note-top-meta">
+                  <span class="note-tag">${tagLabel}</span>
+                  <span class="note-date">${dateLabel}</span>
+                </div>
+                <div class="note-title">${escapeHtml(note.title)}</div>
+                ${note.content ? `<div class="note-preview">${escapeHtml(note.content)}</div>` : ""}
+                ${linkHtml}
+              </div>
+              ${thumbHtml}
+            </article>
+          `;
+        })
+        .join("");
+
+      listEl.querySelectorAll("[data-note-id]").forEach((card) => {
+        card.addEventListener("click", () => {
+          openViewModal(card.getAttribute("data-note-id"));
+        });
+      });
+    }
+
+    // --- RECHERCHE ---
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value.trim();
+      clearSearchBtn.style.display = searchQuery ? "block" : "none";
+      renderNotesList();
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchQuery = "";
+      searchInput.value = "";
+      clearSearchBtn.style.display = "none";
+      renderNotesList();
+    });
+
+    // --- AJOUT / MODIFICATION DE FICHE ---
+    function setFormImage(dataUrl) {
+      currentImageData = dataUrl;
+      const box = document.getElementById("photoPreviewBox");
+      const img = document.getElementById("photoPreviewImg");
+      if (dataUrl) {
+        img.src = dataUrl;
+        box.style.display = "block";
+      } else {
+        img.src = "";
+        box.style.display = "none";
+      }
+    }
+
+    function openAddModal() {
+      editingId = null;
+      document.getElementById("editModalTitle").textContent = "Nouvelle fiche mémoire";
+      document.getElementById("noteTitleInput").value = "";
+      document.getElementById("noteTagInput").value = selectedTag !== "ALL" ? selectedTag : "";
+      document.getElementById("noteContentInput").value = "";
+      document.getElementById("noteLinkInput").value = "";
+      setFormImage(null);
+      document.getElementById("editModal").classList.add("open");
+      setTimeout(() => document.getElementById("noteTitleInput").focus(), 100);
+    }
+
+    function openEditModalForNote(note) {
+      editingId = note.id;
+      document.getElementById("editModalTitle").textContent = "Modifier la fiche";
+      document.getElementById("noteTitleInput").value = note.title || "";
+      document.getElementById("noteTagInput").value = note.tag || "";
+      document.getElementById("noteContentInput").value = note.content || "";
+      document.getElementById("noteLinkInput").value = note.link || "";
+      setFormImage(note.image || null);
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    document.getElementById("openAddBtn").addEventListener("click", openAddModal);
+    document.getElementById("closeEditModal").addEventListener("click", () => {
+      document.getElementById("editModal").classList.remove("open");
+    });
+
+    document.querySelectorAll(".quick-tag-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("noteTagInput").value = btn.getAttribute("data-tag");
+      });
+    });
+
+    document.getElementById("btnTakePhoto").addEventListener("click", () => {
+      document.getElementById("cameraInput").click();
+    });
+
+    document.getElementById("btnPickGallery").addEventListener("click", () => {
+      document.getElementById("galleryInput").click();
+    });
+
+    async function handleFileSelected(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        showToast("Optimisation de l'image...");
+        const compressed = await compressImageFile(file);
+        setFormImage(compressed);
+        showToast("Image ajoutée");
+      } catch {
+        showToast("Impossible de lire cette image");
+      }
+      e.target.value = "";
+    }
+
+    document.getElementById("cameraInput").addEventListener("change", handleFileSelected);
+    document.getElementById("galleryInput").addEventListener("change", handleFileSelected);
+    document.getElementById("removePhotoBtn").addEventListener("click", () => setFormImage(null));
+
+    document.getElementById("saveNoteBtn").addEventListener("click", async () => {
+      const title = document.getElementById("noteTitleInput").value.trim();
+      if (!title) {
+        document.getElementById("noteTitleInput").focus();
+        showToast("Indique au moins un titre ou sujet");
+        return;
+      }
+
+      const tag = document.getElementById("noteTagInput").value.trim() || "Général";
+      const content = document.getElementById("noteContentInput").value.trim();
+      const link = normalizeUrl(document.getElementById("noteLinkInput").value);
+
+      const existing = editingId ? allNotes.find((n) => n.id === editingId) : null;
+      const noteObj = {
+        id: editingId || String(Date.now()),
+        title,
+        tag,
+        content,
+        link,
+        image: currentImageData || null,
+        createdAt: existing ? existing.createdAt : new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+
+      await saveNoteToDB(noteObj);
+      allNotes = await getAllNotesFromDB();
+      document.getElementById("editModal").classList.remove("open");
+      renderTagsBar();
+      renderNotesList();
+      showToast(editingId ? "Fiche mise à jour" : "Fiche enregistrée");
+    });
+
+    // --- CONSULTATION / SUPPRESSION ---
+    function openViewModal(id) {
+      const note = allNotes.find((n) => n.id === id);
+      if (!note) return;
+      viewingNoteId = id;
+
+      document.getElementById("viewTag").textContent = note.tag || "Général";
+      document.getElementById("viewDate").textContent = "Ajoutée le " + formatDate(note.createdAt);
+      document.getElementById("viewTitle").textContent = note.title;
+
+      const imgEl = document.getElementById("viewImage");
+      if (note.image) {
+        imgEl.src = note.image;
+        imgEl.style.display = "block";
+      } else {
+        imgEl.style.display = "none";
+      }
+
+      const contentEl = document.getElementById("viewContent");
+      contentEl.textContent = note.content || "";
+      contentEl.style.display = note.content ? "block" : "none";
+
+      const linkEl = document.getElementById("viewLink");
+      if (note.link) {
+        linkEl.href = note.link;
+        linkEl.textContent = "🔗 Ouvrir le lien : " + note.link;
+        linkEl.style.display = "inline-flex";
+      } else {
+        linkEl.style.display = "none";
+      }
+
+      document.getElementById("viewModal").classList.add("open");
+    }
+
+    document.getElementById("closeViewModal").addEventListener("click", () => {
+      document.getElementById("viewModal").classList.remove("open");
+    });
+
+    document.getElementById("editFromViewBtn").addEventListener("click", () => {
+      const note = allNotes.find((n) => n.id === viewingNoteId);
+      document.getElementById("viewModal").classList.remove("open");
+      if (note) openEditModalForNote(note);
+    });
+
+    document.getElementById("deleteFromViewBtn").addEventListener("click", async () => {
+      if (!viewingNoteId) return;
+      await deleteNoteFromDB(viewingNoteId);
+      allNotes = await getAllNotesFromDB();
+      document.getElementById("viewModal").classList.remove("open");
+      renderTagsBar();
+      renderNotesList();
+      showToast("Fiche supprimée");
+    });
+
+    // --- DIAPORAMA ALÉATOIRE AUTO-TEST ---
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startDiapo() {
+      const pool = getFilteredNotes();
+      if (pool.length === 0) {
+        showToast("Ajoute d'abord au moins une fiche !");
+        return;
+      }
+      diapoDeck = shuffleArray(pool);
+      diapoIndex = 0;
+      diapoRevealed = false;
+      renderDiapoCard();
+      document.getElementById("diapoOverlay").classList.add("open");
+    }
+
+    function renderDiapoCard() {
+      const note = diapoDeck[diapoIndex];
+      const box = document.getElementById("flashcardBox");
+      const counter = document.getElementById("diapoCounter");
+      const revealBtn = document.getElementById("diapoRevealBtn");
+
+      counter.textContent = `Carte ${diapoIndex + 1} / ${diapoDeck.length}`;
+      revealBtn.style.visibility = diapoRevealed ? "hidden" : "visible";
+
+      if (!diapoRevealed) {
+        box.classList.remove("revealed");
+        box.innerHTML = `
+          <span class="note-tag">${escapeHtml(note.tag || "Général")}</span>
+          <div class="flashcard-subject">${escapeHtml(note.title)}</div>
+          <div class="flashcard-hint">👆 Touche la carte pour révéler la réponse</div>
+        `;
+      } else {
+        box.classList.add("revealed");
+        const imgHtml = note.image ? `<img class="view-image" src="${note.image}" alt="" />` : "";
+        const contentHtml = note.content ? `<div class="view-content">${escapeHtml(note.content)}</div>` : "";
+        const linkHtml = note.link
+          ? `<a class="view-link" href="${escapeHtml(note.link)}" target="_blank" rel="noopener noreferrer">🔗 Ouvrir le lien</a>`
+          : "";
+
+        box.innerHTML = `
+          <div class="note-top-meta">
+            <span class="note-tag">${escapeHtml(note.tag || "Général")}</span>
+            <span class="note-date">${formatDate(note.createdAt)}</span>
+          </div>
+          <div class="flashcard-subject" style="font-size:1.25rem;">${escapeHtml(note.title)}</div>
+          ${imgHtml}
+          ${contentHtml}
+          ${linkHtml}
+        `;
+      }
+    }
+
+    document.getElementById("startDiapoBtn").addEventListener("click", startDiapo);
+    document.getElementById("closeDiapoBtn").addEventListener("click", () => {
+      document.getElementById("diapoOverlay").classList.remove("open");
+    });
+
+    document.getElementById("flashcardBox").addEventListener("click", () => {
+      if (!diapoRevealed) {
+        diapoRevealed = true;
+        renderDiapoCard();
+      }
+    });
+
+    document.getElementById("diapoRevealBtn").addEventListener("click", () => {
+      diapoRevealed = true;
+      renderDiapoCard();
+    });
+
+    document.getElementById("diapoNextBtn").addEventListener("click", () => {
+      if (diapoIndex + 1 < diapoDeck.length) {
+        diapoIndex++;
+      } else {
+        diapoDeck = shuffleArray(diapoDeck);
+        diapoIndex = 0;
+        showToast("Nouveau tour mélangé 🎲");
+      }
+      diapoRevealed = false;
+      renderDiapoCard();
+    });
+
+    // --- EXPORT / IMPORT JSON ---
+    document.getElementById("backupBtn").addEventListener("click", () => {
+      document.getElementById("backupModal").classList.add("open");
+    });
+
+    document.getElementById("closeBackupModal").addEventListener("click", () => {
+      document.getElementById("backupModal").classList.remove("open");
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const payload = JSON.stringify({ app: "My Brain Memory", exportedAt: new Date().toISOString(), notes: allNotes });
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `my-brain-memory-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Sauvegarde exportée");
+    });
+
+    document.getElementById("importJsonTriggerBtn").addEventListener("click", () => {
+      document.getElementById("importJsonInput").click();
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const imported = Array.isArray(parsed) ? parsed : parsed.notes;
+          if (!Array.isArray(imported)) throw new Error();
+
+          for (const item of imported) {
+            if (item && item.title) {
+              await saveNoteToDB({
+                id: String(item.id || Date.now() + Math.random()),
+                title: item.title,
+                tag: item.tag || "Général",
+                content: item.content || "",
+                link: item.link || "",
+                image: item.image || null,
+                createdAt: item.createdAt || new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+              });
+            }
+          }
+          allNotes = await getAllNotesFromDB();
+          renderTagsBar();
+          renderNotesList();
+          document.getElementById("backupModal").classList.remove("open");
+          showToast(`${imported.length} fiche(s) importée(s)`);
+        } catch {
+          showToast("Fichier de sauvegarde invalide");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    // Fermeture des modales au clic sur l'arrière-plan
+    ["editModal", "viewModal", "backupModal"].forEach((id) => {
+      document.getElementById(id).addEventListener("click", (e) => {
+        if (e.target.id === id) e.target.classList.remove("open");
+      });
+    });
+
+    // Service Worker
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    // Lancement
+    (async function init() {
+      await openDatabase();
+      allNotes = await getAllNotesFromDB();
+      renderTagsBar();
+      renderNotesList();
+    })();
+  </script>
+</body>
+</html>
